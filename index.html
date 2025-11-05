@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AgroLink 🌾 — Farmers × Shop Owners</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Pacifico&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg1:#404145; --bg2:#9cbedd; --ac1:#98ffb3; --ac2:#ffd166; --ac3:#66d1ff; --ac4:#ff7aa2;
+      --glass: rgba(255,255,255,0.08); --white:#f8fafc; --muted:#c7d2fe; --radius:20px; --shadow:0 20px 60px rgba(0,0,0,.35)
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{ margin:0; overflow-x:hidden; color:var(--white);
+      font-family:'Poppins',system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+      background: radial-gradient(1200px 700px at 10% -10%, #233a5b 0%, transparent 50%),
+                  radial-gradient(1000px 600px at 110% 10%, #17433f 0%, transparent 50%),
+                  linear-gradient(120deg, var(--bg1), var(--bg2));}
+
+    /* Background flair */
+    .mesh{ position:fixed; inset:0; z-index:-2; filter:saturate(1.2) blur(40px); opacity:.8; pointer-events:none;
+      background: conic-gradient(from 180deg at 50% 50%, var(--ac3), var(--ac2), var(--ac1), var(--ac4), var(--ac3));
+      animation: swirl 28s linear infinite }
+    @keyframes swirl{ 0%{ transform: scale(1.2) rotate(0deg);} 100%{ transform: scale(1.2) rotate(360deg);} }
+
+    .emoji-layer{ position:fixed; inset:0; z-index:-1; pointer-events:none }
+    .emoji{ position:absolute; font-size:clamp(18px,2.4vw,34px); opacity:.12; animation: floatUp linear infinite }
+    @keyframes floatUp{ from{ transform: translateY(10vh) translateX(-10px) rotate(0deg);} to{ transform: translateY(-110vh) translateX(10px) rotate(360deg);} }
+
+    header{ position:sticky; top:0; backdrop-filter: blur(10px); background: linear-gradient(180deg, rgba(12,14,34,.7), rgba(12,14,34,0)); border-bottom: 1px solid rgba(255,255,255,.06); z-index:10;}
+    .nav{ max-width:1200px; padding:14px 20px; margin:auto; display:flex; align-items:center; gap:16px; }
+    .brand{ display:flex; align-items:center; gap:10px; font-weight:700; letter-spacing:.3px }
+    .brand i{ font-size:26px }
+    .brand span{ font-size:20px }
+    .nav a{ color:var(--muted); text-decoration:none; font-weight:500; margin:0 10px; position:relative }
+    .nav a::after{ content:""; position:absolute; left:0; right:100%; bottom:-6px; height:2px; background: linear-gradient(90deg,var(--ac1),var(--ac2)); transition: all .35s ease; border-radius:2px }
+    .nav a:hover{ color:#fff }
+    .nav a:hover::after{ right:0 }
+    .spacer{ flex:1 }
+    .btn{ border:0; padding:12px 18px; border-radius:14px; background:linear-gradient(135deg,var(--ac3),var(--ac1)); color:#0b0d1a; font-weight:800; box-shadow: var(--shadow); cursor:pointer; transition: transform .15s ease, filter .2s ease }
+    .btn:hover{ transform: translateY(-2px); filter:saturate(1.15) }
+    .btn.ghost{ background: rgba(255,255,255,.1); color:#fff; box-shadow:none; border:1px solid rgba(255,255,255,.14)}
+    select.lang{ padding:10px 12px; border-radius:12px; border:1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.08); color:#fff }
+
+    .hero{ max-width:1200px; margin: 32px auto 0; padding: 28px 20px 60px; display:grid; grid-template-columns: 1.2fr .8fr; gap:26px; align-items:center }
+    .card{ background:var(--glass); border:1px solid rgba(255,255,255,.10); border-radius: var(--radius); box-shadow: var(--shadow) }
+    .hero .copy{ padding:30px }
+    .eyebrow{ display:inline-flex; align-items:center; gap:8px; padding:6px 12px; border-radius:999px; background: rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.12); font-size:12px; letter-spacing:.4px; text-transform:uppercase }
+    .title{ font-size: clamp(28px, 4.5vw, 56px); font-weight:800; line-height:1.05; margin:16px 0 8px; text-shadow: 0 12px 40px rgba(0,0,0,.45) }
+    .subtitle{ color: #dbeafe; opacity:.9; font-size: clamp(14px, 2.2vw, 18px) }
+    .cta{ display:flex; gap:12px; margin-top:22px; flex-wrap:wrap }
+
+    .stats{ display:grid; grid-template-columns: repeat(3,1fr); gap:12px; margin-top:22px }
+    .stat{ padding:14px; border-radius:14px; background: rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.1); text-align:center; cursor:pointer }
+    .stat b{ font-size:22px }
+
+    .hero .visual{ padding:20px; position:relative }
+    .glass{ position:relative; border-radius:22px; overflow:hidden; border:1px solid rgba(255,255,255,.12); background: linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,.04)); box-shadow: var(--shadow) }
+    .slides{ height: 420px; display:grid; place-items:center }
+    .slides img{ max-width:100%; max-height:100%; object-fit:cover; border-radius: 14px }
+    .bubble{ position:absolute; inset:12px; border-radius:18px; border:1px dashed rgba(255,255,255,.15); pointer-events:none }
+    .tag{ position:absolute; right:12px; top:12px; background: rgba(0,0,0,.35); border:1px solid rgba(255,255,255,.16); padding:6px 10px; border-radius:999px; font-size:12px }
+
+    section{ max-width:1200px; margin: 28px auto; padding: 0 20px }
+    h2.section-title{ margin:0 0 10px; font-size:28px }
+    .grid{ display:grid; grid-template-columns: repeat(3,1fr); gap:16px }
+    .feature{ padding:18px; border-radius:18px; background: rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.1); min-height:140px; transition: transform .2s ease }
+    .feature:hover{ transform: translateY(-4px) }
+    .feature h3{ margin:0 0 6px; font-size:18px }
+    .feature p{ margin:0; color:#cbd5e1; font-size:14px }
+
+    footer{ margin-top:40px; padding: 24px 20px; border-top:1px solid rgba(255,255,255,.08); color:#bcd; text-align:center }
+
+    .modal{ position:fixed; inset:0; display:none; place-items:center; background: radial-gradient(600px 300px at center, rgba(23,23,38,.9), rgba(8,8,18,.6)); backdrop-filter: blur(6px); z-index:50 }
+    .modal.open{ display:grid }
+    .dialog{ width:min(900px, 95vw); border-radius:22px; background: rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.16); box-shadow: var(--shadow); overflow:hidden }
+    .dialog header{ position:relative; background: linear-gradient(135deg, rgba(255,255,255,.12), rgba(255,255,255,.06)); padding:16px 18px; border-bottom:1px solid rgba(255,255,255,.1) }
+    .dialog .body{ padding:18px; max-height:70vh; overflow:auto }
+
+    .row{ display:grid; gap:8px; margin:12px 0 }
+    label{ font-size:13px; color:#e5e7eb }
+    input, select, textarea{ padding:12px 14px; border-radius:12px; border:1px solid rgba(255,255,255,.16); background: rgba(10,12,22,.6); color:#fff; outline:none }
+    .actions{ display:flex; gap:10px; align-items:center; justify-content:space-between; margin-top:10px }
+
+    .toast{ position:fixed; left:50%; transform: translateX(-50%); bottom:24px; background:#111827; color:#e5e7eb; padding:12px 16px; border-radius:12px; border:1px solid rgba(255,255,255,.1); box-shadow: var(--shadow); display:none; z-index:60 }
+    .toast.show{ display:block; animation: pop .2s ease }
+    @keyframes pop{ from{ transform: translate(-50%, 10px); opacity:0 } to{ transform: translate(-50%, 0); opacity:1 } }
+
+    /* Tables */
+    table{ width:100%; border-collapse: collapse }
+    th,td{ padding:10px 12px; border-bottom:1px solid rgba(255,255,255,.08) }
+    th{ text-align:left; color:#dbeafe; font-weight:700 }
+
+    /* Pills/Chips */
+    .pill{ display:inline-flex; align-items:center; gap:6px; padding:6px 10px; border-radius:999px; background: rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.14); font-size:12px }
+
+    /* Horizontal order list */
+    .hscroll{ display:flex; gap:12px; overflow:auto; padding-bottom:6px }
+    .order-card{ min-width:260px; padding:12px; border-radius:14px; background: rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.1) }
+
+    @media (max-width: 900px){ .hero{ grid-template-columns: 1fr; } .grid{ grid-template-columns: 1fr 1fr } }
+    @media (max-width: 600px){ .grid{ grid-template-columns: 1fr } }
+  </style>
+</head>
+<body>
+  <div class="mesh" aria-hidden="true"></div>
+  <div class="emoji-layer" id="emojiLayer" aria-hidden="true"></div>
+
+  <header>
+    <nav class="nav">
+      <div class="brand"><i>🌾</i><span id="t_brand">AgroLink</span></div>
+      <a href="#features" id="t_nav_features">Features</a>
+      <a href="#how" id="t_nav_how">How it works</a>
+      <a href="#contact" id="t_nav_contact">Contact</a>
+      <div class="spacer"></div>
+      <button class="btn ghost" id="weatherBtn">🌦️ Weather</button>
+      <select class="lang" id="langSel" title="Language">
+        <option value="en">English</option>
+        <option value="te">తెలుగు</option>
+      </select>
+      <button class="btn ghost" id="loginBtn">Login</button>
+      <button class="btn" id="signupBtn">Sign Up 🚀</button>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="copy card">
+        <span class="eyebrow" id="t_eyebrow">✨ New & Trending • 2025</span>
+        <h1 class="title" id="t_title">Connect <span style="background:linear-gradient(90deg,var(--ac2),var(--ac1)); -webkit-background-clip:text; background-clip:text; color:transparent">Farmers</span> and <span style="background:linear-gradient(90deg,var(--ac3),var(--ac4)); -webkit-background-clip:text; background-clip:text; color:transparent">Shop Owners</span> beautifully.</h1>
+        <p class="subtitle" id="t_subtitle">welcome to the Kartheek's AgroLink connecting a beautiful realiotin between Farmers and shop Owners.</p>
+        <div class="cta">
+          <button class="btn" id="farmerDash">👩‍🌾 Farmer Dashboard</button>
+          <button class="btn ghost" id="shopDash">🏪 Shop Owner Dashboard</button>
+        </div>
+        <div class="stats">
+          <div class="stat" id="statFarmers"><div>🧑‍🌾</div><b id="t_fcount">1,200+</b><div id="t_farmers">Farmers (AP)</div></div>
+          <div class="stat" id="statShops"><div>🏪</div><b id="t_scount">800+</b><div id="t_shops">Pesticide Shops (AP)</div></div>
+          <div class="stat" id="statRating"><div>⭐</div><b id="t_rate">Rate Us</b><div id="t_rate_sub">Give app rating</div></div>
+        </div>
+      </div>
+      <div class="visual card">
+        <div class="glass">
+          <div class="tag">Raithu Raju</div>
+          <div class="slides" id="slides">
+            <img src="https://i.pinimg.com/736x/1f/1a/d3/1f1ad31b090218ac779463346e14070c.jpg" alt="Fresh vegetables"/>
+            <img src="https://i.pinimg.com/1200x/1e/af/24/1eaf2467133027856a1957784f8e969e.jpg" alt="Green field"/>
+            <img src="https://i.pinimg.com/1200x/73/d4/4c/73d44c12606d59856cce5eaa3cf27fa4.jpg" alt="Market"/>
+            <img src="https://i.pinimg.com/1200x/44/e5/fe/44e5fee08bd7f1949f35de09158783df.jpg" alt="Fruits"/>
+            <img src="https://i.pinimg.com/1200x/37/83/47/378347ed21fe9e316802199103f7bee0.jpg" alt="Grains"/>
+          </div>
+          <div class="bubble"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="features">
+      <h2 class="section-title" id="t_features">Crop Details 🌟</h2>
+      <div class="grid" id="cropGrid"></div>
+    </section>
+
+    <section id="how">
+      <h2 class="section-title" id="t_how">How it works 🔧</h2>
+      <div class="grid">
+        <div class="feature card"><h3 id="t_h1">1) Register / Login</h3><p id="t_hp1">Farmers and shop owners register once. Returning users are welcomed back.</p></div>
+        <div class="feature card"><h3 id="t_h2">2) Browse & Add</h3><p id="t_hp2">Farmers explore AP crops, related seeds, pesticides, fertilizers and add to cart.</p></div>
+        <div class="feature card"><h3 id="t_h3">3) Orders & Stock</h3><p id="t_hp3">Orders appear to shop owners for fulfillment. Owners can restock easily.</p></div>
+      </div>
+    </section>
+
+    <section id="contact">
+      <h2 class="section-title" id="t_contact">Contact 📬</h2>
+      <div class="grid">
+        <div class="feature card"><h3 id="t_support">Support</h3><p id="t_support_p">Mail: support@agrolink.demo • Phone: +91-90000 00000</p></div>
+        <div class="feature card"><h3 id="t_feedback">Feedback</h3><p><button class="btn" id="btnFeedback">Open Feedback Form</button></p></div>
+        <div class="feature card"><h3 id="t_suggest">Give Suggestions</h3><p><button class="btn ghost" id="btnSuggest">Give Suggestions</button></p></div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="t_footer">Made with ❤️, 🌾, and modern animations. © 2025 AgroLink Demo UI</footer>
+
+  <!-- Reusable Modal -->
+  <div class="modal" id="modal">
+    <div class="dialog">
+      <header><h3 id="modalTitle">Title</h3></header>
+      <div class="body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Done!</div>
+
+  <script>
+    /* ===== Emoji particles ===== */
+    const emojiSet = ['🌾','🥬','🥕','🌶️','🍅','🍆','🧄','🥔','🫘','🌱','🌻','🌽','💧','🚜','🌈','🧪'];
+    const layer = document.getElementById('emojiLayer');
+    for(let i=0;i<42;i++){
+      const e = document.createElement('div');
+      e.className='emoji';
+      e.textContent = emojiSet[Math.floor(Math.random()*emojiSet.length)];
+      e.style.left = Math.random()*100+'vw';
+      e.style.bottom = (-10 + Math.random()*110)+'vh';
+      e.style.animationDuration = (12 + Math.random()*20)+'s';
+      e.style.animationDelay = (-Math.random()*20)+'s';
+      layer.appendChild(e);
+    }
+
+    /* ===== Slideshow ===== */
+    const slides = document.querySelectorAll('#slides img');
+    let idx = 0; slides.forEach((img,i)=>{ img.style.display = i===0 ? 'block':'none'; img.style.animation = 'fade 1.4s ease'; });
+    setInterval(()=>{ slides[idx].style.display='none'; idx = (idx+1)%slides.length; slides[idx].style.display='block'; slides[idx].style.animation = 'fade 1.2s ease'; }, 3000);
+    const style = document.createElement('style'); style.textContent = `@keyframes fade{from{opacity:.2; transform: scale(1.01)} to{opacity:1; transform: scale(1)}}`; document.head.appendChild(style);
+
+    /* ===== Utilities ===== */
+    const toastEl = document.getElementById('toast');
+    function toast(msg){ toastEl.textContent = msg; toastEl.classList.add('show'); setTimeout(()=>toastEl.classList.remove('show'), 1800); }
+    const modal = document.getElementById('modal');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalBody = document.getElementById('modalBody');
+    function openModal(title, html){ modalTitle.textContent = title; modalBody.innerHTML = html; modal.classList.add('open'); }
+    function closeModal(){ modal.classList.remove('open'); }
+    modal.addEventListener('click', (e)=>{ if(e.target===modal) closeModal(); });
+    window.addEventListener('keydown', (e)=>{ if(e.key==='Escape') closeModal(); });
+
+    /* ===== Language Switch (EN/TE) ===== */
+    const i18n = {
+      en: {
+        Features: 'Features', How: 'How it works', Contact: 'Contact', New: '✨ New & Trending • 2025',
+        Title: 'Connect Farmers and Shop Owners beautifully.', Subtitle:'welcome to the Kartheeks AgroLink connecting a beautiful realiotin between Farmers and shop Owners.',
+        Farmers:'Farmers (AP)', Shops:'Pesticide Shops (AP)', RateUs:'Rate Us', RateSub:'Give app rating',
+        CropDetails:'Crop Details 🌟', H1:'1) Register / Login', HP1:'Farmers and shop owners register once. Returning users are welcomed back.',
+        H2:'2) Browse & Add', HP2:'Farmers explore AP crops, related seeds, pesticides, fertilizers and add to cart.',
+        H3:'3) Orders & Stock', HP3:'Orders appear to shop owners for fulfillment. Owners can restock easily.',
+        Support:'Support', Feedback:'Feedback', Suggest:'Give Suggestions', Footer:'Made with ❤️, 🌾, and modern animations. © 2025 AgroLink Demo UI',
+        FarmerDash:'👩‍🌾 Farmer Dashboard', ShopDash:'🏪 Shop Owner Dashboard'
+      },
+      te: {
+        Features: 'లక్షణాలు', How: 'ఎలా పనిచేస్తుంది', Contact: 'సంప్రదించండి', New: '✨ కొత్తదనం & ట్రెండింగ్ • 2025',
+        Title: 'రైతులు మరియు దుకాణదారులను అందంగా కలుపుదాం.', Subtitle:'రైతులు మరియు దుకాణ యజమానుల మధ్య అందమైన రియాలిటీని అనుసంధానించే కార్తీక్ ఆగ్రోలింక్‌కు స్వాగతం.',
+        Farmers:'రైతులు (AP)', Shops:'పెస్టిసైడ్ షాపులు (AP)', RateUs:'మాకు రేటింగ్ ఇవ్వండి', RateSub:'యాప్‌కు రేటింగ్ ఇవ్వండి',
+        CropDetails:'పంట వివరాలు 🌟', H1:'1) రిజిస్టర్ / లాగిన్', HP1:'ఒక్కసారి రిజిస్టర్ చేయండి. మళ్లీ వస్తే స్వాగతం.',
+        H2:'2) బ్రౌజ్ & జోడించండి', HP2:'AP పంటలు, వాటి బీజాలు, ఎరువులు, మందులు చూడండి మరియు కార్టులో పెట్టండి.',
+        H3:'3) ఆర్డర్లు & స్టాక్', HP3:'ఆర్డర్లు షాప్ ఓనర్‌కు కనిపిస్తాయి. స్టాక్‌ను సులభంగా నింపండి.',
+        Support:'సపోర్ట్', Feedback:'ఫీడ్‌బ్యాక్', Suggest:'సజెషన్స్ ఇవ్వండి', Footer:'❤️, 🌾 మరియు మోడర్న్ యానిమేషన్స్‌తో. © 2025 అగ్రోలింక్',
+        FarmerDash:'👩‍🌾 రైతు డ్యాష్‌బోర్డ్', ShopDash:'🏪 షాప్ ఓనర్ డ్యాష్‌బోర్డ్'
+      }
+    }
+    const langSel = document.getElementById('langSel');
+    function applyLang(l){
+      const t = i18n[l];
+      document.getElementById('t_nav_features').textContent = t.Features;
+      document.getElementById('t_nav_how').textContent = t.How;
+      document.getElementById('t_nav_contact').textContent = t.Contact;
+      document.getElementById('t_eyebrow').textContent = t.New;
+      document.getElementById('t_subtitle').textContent = t.Subtitle;
+      document.getElementById('t_farmers').textContent = t.Farmers;
+      document.getElementById('t_shops').textContent = t.Shops;
+      document.getElementById('t_rate').textContent = t.RateUs;
+      document.getElementById('t_rate_sub').textContent = t.RateSub;
+      document.getElementById('t_features').textContent = t.CropDetails;
+      document.getElementById('t_how').textContent = (l==='te'?'ఎలా పనిచేస్తుంది 🔧':'How it works 🔧');
+      document.getElementById('t_h1').textContent = t.H1;
+      document.getElementById('t_hp1').textContent = t.HP1;
+      document.getElementById('t_h2').textContent = t.H2;
+      document.getElementById('t_hp2').textContent = t.HP2;
+      document.getElementById('t_h3').textContent = t.H3;
+      document.getElementById('t_hp3').textContent = t.HP3;
+      document.getElementById('t_support').textContent = t.Support;
+      document.getElementById('t_feedback').textContent = t.Feedback;
+      document.getElementById('t_suggest').textContent = t.Suggest;
+      document.getElementById('t_footer').textContent = t.Footer;
+      document.getElementById('farmerDash').textContent = t.FarmerDash;
+      document.getElementById('shopDash').textContent = t.ShopDash;
+      document.getElementById('t_title').firstChild.textContent = l==='te'? 'రైతులు మరియు దుకాణదారులను అందంగా కలుపుదాం.': 'Connect ';
+    }
+    langSel.addEventListener('change', e=>{ localStorage.setItem('ag_lang', e.target.value); applyLang(e.target.value); });
+    applyLang(localStorage.getItem('ag_lang')||'en'); langSel.value = localStorage.getItem('ag_lang')||'en';
+
+    /* ===== Data ===== */
+    const apDistricts = ['Srikakulam','Vizianagaram','Visakhapatnam','Anakapalli','Kakinada','East Godavari','Konaseema','Eluru','West Godavari','Krishna','NTR','Guntur','Palnadu','Bapatla','Prakasam','Nellore','Kurnool','Nandyal','Anantapur','Sri Satya Sai','YSR Kadapa','Chittoor','Tirupati'];
+
+    const crops = [
+      {key:'rice', name:'Rice', emoji:'🍚', desc:'Staple crop in AP canal zones.', items:{seeds:[{name:'BPT 5204', price:1200},{name:'MTU 1010', price:1100}], fert:[{name:'Urea 46%N', price:600},{name:'DAP 18-46', price:1450}], pest:[{name:'Chlorantraniliprole', price:950},{name:'Monocrotophos', price:520}]}},
+      {key:'maize', name:'Maize', emoji:'🌽', desc:'Grown widely in Rayalaseema.', items:{seeds:[{name:'Pioneer 3396', price:2100}], fert:[{name:'NPK 20-20-0', price:1250}], pest:[{name:'Atrazine', price:430}]}},
+      {key:'groundnut', name:'Groundnut', emoji:'🥜', desc:'Oilseed crop in Anantapur.', items:{seeds:[{name:'TMV-2', price:1800}], fert:[{name:'Gypsum', price:700}], pest:[{name:'Imidacloprid', price:350}]}},
+      {key:'cotton', name:'Cotton', emoji:'🧵', desc:'Commercial crop in Guntur, Prakasam.', items:{seeds:[{name:'BT Cotton', price:850}], fert:[{name:'NPK 19-19-19', price:950}], pest:[{name:'Emamectin', price:480}]}},
+      {key:'chilli', name:'Chilli', emoji:'🌶️', desc:'Famous in Guntur belt.', items:{seeds:[{name:'Teja', price:2400}], fert:[{name:'Potash MOP', price:1200}], pest:[{name:'Acetamiprid', price:390}]}},
+      {key:'sugarcane', name:'Sugarcane', emoji:'🍭', desc:'Delta regions.', items:{seeds:[{name:'CO-86032', price:1500}], fert:[{name:'Urea 46%N', price:600}], pest:[{name:'Metribuzin', price:410}]}},
+      {key:'turmeric', name:'Turmeric', emoji:'🟡', desc:'Spice crop in NTR/Krishna.', items:{seeds:[{name:'Mysore', price:2000}], fert:[{name:'NPK 10-26-26', price:1400}], pest:[{name:'Copper oxychloride', price:520}]}},
+      {key:'millets', name:'Millets', emoji:'🌾', desc:'Climate resilient grains.', items:{seeds:[{name:'Foxtail', price:900}], fert:[{name:'Farmyard manure', price:300}], pest:[{name:'Neem oil', price:250}]}},
+      {key:'pulses', name:'Pulses', emoji:'🫘', desc:'Red gram/green gram.', items:{seeds:[{name:'LBG-752', price:1300}], fert:[{name:'SSP 16%P', price:800}], pest:[{name:'Thiamethoxam', price:370}]}},
+      {key:'sunflower', name:'Sunflower', emoji:'🌻', desc:'Oilseed in Kurnool belts.', items:{seeds:[{name:'KBSH-44', price:1900}], fert:[{name:'NPK 15-15-15', price:1200}], pest:[{name:'Pendimethalin', price:460}]}}
+    ];
+
+    // Build Crop Cards
+    const cropGrid = document.getElementById('cropGrid');
+    crops.forEach(c=>{
+      const div = document.createElement('div');
+      div.className='feature card';
+      div.innerHTML = `<h3>${c.emoji} ${c.name}</h3><p>${c.desc}</p><p><button class=\"btn\" data-open-crop=\"${c.key}\">Open</button></p>`;
+      cropGrid.appendChild(div);
+    });
+
+    // Fake Farmers & Shops data (generated)
+    function rand(arr){ return arr[Math.floor(Math.random()*arr.length)] }
+    const sampleNames = ['Raju','Sita','Kiran','Lakshmi','Arjun','Divya','Prasad','Radha','Ramesh','Anitha','Venkatesh','Pavan','Naveen','Harika','Suresh','Geeta','Mahesh','Teja','Rohit','Sravani'];
+    const cropsShort = crops.map(c=>c.name);
+    const farmers = Array.from({length:1200}).map((_,i)=>({
+      id:i+1,
+      name: rand(sampleNames)+ ' ' + (Math.floor(Math.random()*900)+100),
+      village: 'Vlg-'+(Math.floor(Math.random()*80)+1),
+      district: rand(apDistricts),
+      crop: rand(cropsShort)
+    }));
+    const shops = Array.from({length:800}).map((_,i)=>({
+      id:i+1,
+      name: `${rand(['Sri','Sai','Lakshmi','Venkata','Sree'])} ${rand(['Agro','Krishi','Kisan','Rythu'])} ${rand(['Pesticides','Fertilizers','Seeds'])}`,
+      owner: rand(sampleNames),
+      area: rand(apDistricts),
+      address: 'Door No.'+(Math.floor(Math.random()*100)+1)+', Main Rd',
+      phone: '+91-9'+(Math.floor(Math.random()*900000000)+100000000)
+    }));
+
+    // ===== District-wise Weather (demo engine) =====
+    const climateZones = {
+      coastal: ['Srikakulam','Vizianagaram','Visakhapatnam','Anakapalli','Kakinada','East Godavari','Konaseema','West Godavari','Krishna','NTR','Guntur','Bapatla'],
+      rayalaseema: ['Kurnool','Nandyal','Anantapur','Sri Satya Sai','YSR Kadapa','Chittoor','Tirupati','Palnadu','Prakasam','Nellore','Eluru']
+    };
+    function zoneOf(d){
+      if(climateZones.coastal.includes(d)) return 'coastal';
+      return 'rayalaseema';
+    }
+    function weatherForDistrict(district){
+      const z = zoneOf(district);
+      const now = new Date();
+      const days = 5;
+      const base = z==='coastal' ? {t: 26, hum:70, rainChance:0.45} : {t: 28, hum:45, rainChance:0.25};
+      const icons = ['☀️','🌤️','⛅','🌧️','⛈️','🌫️'];
+      const out = [];
+      for(let i=0;i<days;i++){
+        const seed = (now.getDate()+i + district.length*3);
+        const temp = base.t + ((seed%5)-2);
+        const hum = Math.min(95, Math.max(25, base.hum + ((seed%11)-5)));
+        const rain = ((seed%100)/100) < base.rainChance;
+        const icon = icons[(seed%icons.length)];
+        out.push({
+          day: new Date(now.getFullYear(), now.getMonth(), now.getDate()+i).toDateString().split(' ').slice(0,3).join(' '),
+          temp, hum, rain, icon
+        });
+      }
+      return out;
+    }
+
+    function openWeather(){
+      openModal('🌦️ District Weather (Demo)', `
+        <div class=\"row\"><label>Select District</label><select id=\"w_dist\">${apDistricts.map(d=>`<option>${d}</option>`).join('')}</select></div>
+        <div class=\"row\" id=\"w_out\"></div>
+      `);
+      const sel = document.getElementById('w_dist');
+      const render = ()=>{
+        const data = weatherForDistrict(sel.value);
+        document.getElementById('w_out').innerHTML = `
+          <div class=\"grid\">${data.map(d=>`<div class=\"feature card\"><h3>${d.icon} ${d.day}</h3><p>Temp: ${d.temp}°C</p><p>Humidity: ${d.hum}%</p><p>${d.rain? 'Rain likely ☔':'No rain expected'}</p></div>`).join('')}</div>
+        `;
+      };
+      sel.onchange = render; render();
+    }
+    document.getElementById('weatherBtn').addEventListener('click', openWeather);
+
+    // Clickable stats -> list modals with search
+    document.getElementById('statFarmers').addEventListener('click', ()=>{
+      showList('Farmers in Andhra Pradesh', farmers, ['name','village','district','crop']);
+    });
+    document.getElementById('statShops').addEventListener('click', ()=>{
+      showList('Pesticide Shops in Andhra Pradesh', shops, ['name','owner','area','address','phone']);
+    });
+
+    function showList(title, data, cols){
+      const pageSize = 20; let page = 0; let q='';
+      const render = ()=>{
+        const filtered = data.filter(row => cols.some(c=> String(row[c]).toLowerCase().includes(q.toLowerCase())));
+        const start = page*pageSize; const rows = filtered.slice(start, start+pageSize);
+        openModal(`${title} — ${filtered.length} results`, `
+          <div class=\"row\"><input id=\"q\" placeholder=\"Search...\"/></div>
+          <div class=\"row\"><div class=\"pill\">Page ${page+1} / ${Math.max(1, Math.ceil(filtered.length/pageSize))}</div></div>
+          <div class=\"row\"><div style=\"overflow:auto\"><table><thead><tr>${cols.map(c=>`<th>${c.toUpperCase()}</th>`).join('')}</tr></thead>
+          <tbody>${rows.map(r=>`<tr>${cols.map(c=>`<td>${r[c]}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>
+          <div class=\"actions\"><button class=\"btn ghost\" id=\"prev\">Prev</button><div></div><button class=\"btn\" id=\"next\">Next</button></div>
+        `);
+        document.getElementById('q').value = q;
+        document.getElementById('q').oninput = (e)=>{ q = e.target.value; page=0; render(); };
+        document.getElementById('prev').onclick = ()=>{ page=Math.max(0,page-1); render(); };
+        document.getElementById('next').onclick = ()=>{ if((page+1)*pageSize < filtered.length) page++; render(); };
+      };
+      render();
+    }
+
+    /* ===== Rating ===== */
+    document.getElementById('statRating').addEventListener('click', ()=>{
+      const saved = Number(localStorage.getItem('ag_rate')||0);
+      openModal('Rate our App', `
+        <div class=\"row\" style=\"text-align:center; font-size:28px\">${'⭐'.repeat(saved||5)}</div>
+        <div class=\"row\" style=\"text-align:center\">
+          <button class=\"btn ghost\" data-rate=\"1\">⭐</button>
+          <button class=\"btn ghost\" data-rate=\"2\">⭐⭐</button>
+          <button class=\"btn ghost\" data-rate=\"3\">⭐⭐⭐</button>
+          <button class=\"btn ghost\" data-rate=\"4\">⭐⭐⭐⭐</button>
+          <button class=\"btn\" data-rate=\"5\">⭐⭐⭐⭐⭐</button>
+        </div>
+      `);
+      modalBody.querySelectorAll('[data-rate]').forEach(b=> b.onclick = ()=>{ localStorage.setItem('ag_rate', b.dataset.rate); toast('Thanks for rating!'); closeModal(); });
+    });
+
+    /* ===== Feedback & Suggestions ===== */
+    document.getElementById('btnFeedback').addEventListener('click', ()=>{
+      openModal('Feedback', `
+        <div class=\"row\"><label>Your feedback</label><textarea id=\"fb\" rows=\"4\" placeholder=\"Type here...\"></textarea></div>
+        <div class=\"actions\"><button class=\"btn ghost\" id=\"fbCancel\">Close</button><button class=\"btn\" id=\"fbSend\">Send</button></div>
+      `);
+      document.getElementById('fbCancel').onclick = closeModal;
+      document.getElementById('fbSend').onclick = ()=>{ const v = document.getElementById('fb').value.trim(); if(!v) return toast('Please type feedback'); localStorage.setItem('ag_feedback', v); toast('Feedback saved (demo)'); closeModal(); };
+    });
+    document.getElementById('btnSuggest').addEventListener('click', ()=>{
+      openModal('Suggestions', `
+        <div class=\"row\"><label>Your suggestion</label><textarea id=\"sg\" rows=\"4\" placeholder=\"Suggest a feature...\"></textarea></div>
+        <div class=\"actions\"><button class=\"btn ghost\" id=\"sgCancel\">Close</button><button class=\"btn\" id=\"sgSend\">Send</button></div>
+      `);
+      document.getElementById('sgCancel').onclick = closeModal;
+      document.getElementById('sgSend').onclick = ()=>{ const v = document.getElementById('sg').value.trim(); if(!v) return toast('Please type suggestion'); localStorage.setItem('ag_suggestion', v); toast('Suggestion saved (demo)'); closeModal(); };
+    });
+
+    /* ===== Auth (Login/Signup) + Dashboards ===== */
+    const users = JSON.parse(localStorage.getItem('ag_users')||'{}'); // { farmer:{...}, shop:{...} }
+
+    function farmerDashboard(){
+      const exists = users.farmer; 
+      if(!exists){
+        openModal('Farmer Registration', `
+          <div class=\"row\"><label>Full Name</label><input id=\"f_name\" placeholder=\"Your name\" required></div>
+          <div class=\"row\"><label>Area / Village</label><input id=\"f_area\" placeholder=\"Village or Mandal\" required></div>
+          <div class=\"row\"><label>District</label><select id=\"f_dist\">${apDistricts.map(d=>`<option>${d}</option>`).join('')}</select></div>
+          <div class=\"row\"><label>Crop Name</label><select id=\"f_crop\">${crops.map(c=>`<option>${c.name}</option>`).join('')}</select></div>
+          <div class=\"row\"><label>Area in Acres</label><input id=\"f_acres\" type=\"number\" min=\"0\" step=\"0.1\" placeholder=\"e.g., 2.5\"></div>
+          <div class=\"actions\"><button class=\"btn ghost\" id=\"f_back\">Back</button><button class=\"btn\" id=\"f_continue\">Continue</button></div>
+        `);
+        document.getElementById('f_back').onclick = closeModal;
+        document.getElementById('f_continue').onclick = ()=>{
+          users.farmer = { name:val('f_name'), area:val('f_area'), district:val('f_dist'), crop:val('f_crop'), acres:val('f_acres') };
+          localStorage.setItem('ag_users', JSON.stringify(users));
+          toast('Welcome to our family!');
+          closeModal();
+          farmerHome();
+        }
+      } else { farmerHome(true); }
+    }
+    function val(id){ return document.getElementById(id).value }
+
+    function mockWeather(district){
+      const row = weatherForDistrict(district)[0];
+      return `${district}: ${row.temp}°C • Humidity ${row.hum}% • ${row.rain? 'Rain likely ☔':'Clear skies ☀️'}`;
+    }
+
+    function farmerHome(existing=false){
+      const f = users.farmer;
+      openModal(existing? 'Welcome back — you are already in our family ❤️' : 'Farmer Dashboard', `
+        <div class=\"row\"><div class=\"pill\">👤 ${f.name}</div> <div class=\"pill\">📍 ${f.area}, ${f.district}</div> <div class=\"pill\">🌱 ${f.crop} • ${f.acres} acres</div></div>
+        <div class=\"row\"><b>Suggested crops for your area</b><br>${suggestCrops(f.district).map(s=>`<span class=\"pill\">${s}</span>`).join(' ')}</div>
+        <div class=\"row\"><b>Weather</b><div>${mockWeather(f.district)} <button class=\"btn ghost\" id=\"openFullWeather\">Open full forecast</button></div></div>
+        <div class=\"row\"><b>Shop Seeds/Pesticides/Fertilizers</b><div id=\"shopPanel\"></div></div>
+        <div class=\"row\"><b>Your Cart</b><div id=\"cartPanel\"></div></div>
+        <div class=\"row\"><b>Your Orders</b><div class=\"hscroll\" id=\"ordersPanel\"></div></div>
+      `);
+      document.getElementById('openFullWeather').onclick = ()=>{ openWeather(); document.getElementById('w_dist').value = f.district; document.getElementById('w_dist').dispatchEvent(new Event('change')); };
+      // Build shopping panel from the farmer's selected crop
+      buildShopPanel(f.crop);
+      renderCart();
+      renderOrders();
+    }
+
+    function suggestCrops(district){
+      const coastal = climateZones.coastal;
+      if(coastal.includes(district)) return ['Rice','Chilli','Turmeric'];
+      return ['Groundnut','Millets','Pulses'];
+    }
+
+    function buildShopPanel(cropName){
+      const c = crops.find(x=>x.name===cropName) || crops[0];
+      const mk = (title, list, type)=>`
+        <div class=\"feature card\"><h3>${title}</h3>
+          ${list.map(it=>`<div class=\"row\" style=\"margin:8px 0; display:flex; align-items:center; justify-content:space-between\">
+            <div>${it.name}</div>
+            <div class=\"pill\">₹${it.price}</div>
+            <div><input type=\"number\" min=\"1\" value=\"1\" style=\"width:70px\" id=\"qty_${type}_${it.name.replace(/[^a-zA-Z0-9]/g,'')}\"></div>
+            <button class=\"btn\" data-buy='{"name":"${it.name}","price":${it.price},"type":"${type}"}'>Buy</button>
+          </div>`).join('')}
+        </div>`;
+      modalBody.querySelector('#shopPanel').innerHTML = `<div class=\"grid\">${mk('Seeds', c.items.seeds, 'seed')}${mk('Fertilizers', c.items.fert, 'fert')}${mk('Pesticides', c.items.pest, 'pest')}</div>`;
+      modalBody.querySelectorAll('[data-buy]').forEach(b=> b.onclick = ()=>{
+        const item = JSON.parse(b.dataset.buy);
+        const qtyEl = document.getElementById(`qty_${item.type}_${item.name.replace(/[^a-zA-Z0-9]/g,'')}`); const qty = Number(qtyEl.value||1);
+        addToCart({...item, qty});
+      });
+    }
+
+    const cart = JSON.parse(localStorage.getItem('ag_cart')||'[]');
+    const orders = JSON.parse(localStorage.getItem('ag_orders')||'[]');
+    function addToCart(item){ cart.push(item); localStorage.setItem('ag_cart', JSON.stringify(cart)); toast('Added to cart'); renderCart(); }
+    function renderCart(){
+      const el = document.getElementById('cartPanel'); if(!el) return;
+      if(!cart.length){ el.innerHTML = '<i>Cart empty</i>'; return; }
+      el.innerHTML = cart.map((c,i)=>`<div class=\"order-card\"><b>${c.name}</b><div class=\"pill\">${c.type}</div><div>Qty: ${c.qty}</div><div>₹${c.price} each</div><div class=\"actions\"><button class=\"btn ghost\" data-rm=\"${i}\">Remove</button></div></div>`).join('')+`<div style=\"margin-top:12px\"><button class=\"btn\" id=\"placeOrder\">Place Order</button></div>`;
+      el.querySelectorAll('[data-rm]').forEach(b=> b.onclick = ()=>{ cart.splice(Number(b.dataset.rm),1); localStorage.setItem('ag_cart', JSON.stringify(cart)); renderCart(); });
+      document.getElementById('placeOrder').onclick = ()=>{
+        if(!users.farmer){ toast('Please register as farmer first'); return; }
+        const order = { id: Date.now(), by: users.farmer.name, area: users.farmer.district, items:[...cart] };
+        orders.push(order); localStorage.setItem('ag_orders', JSON.stringify(orders)); cart.length=0; localStorage.setItem('ag_cart','[]'); toast('Order placed'); renderCart(); renderOrders();
+      }
+    }
+    function renderOrders(){
+      const el = document.getElementById('ordersPanel'); if(!el) return; el.innerHTML = orders.map(o=>`<div class=\"order-card\"><div>🧾 #${o.id}</div><div>👤 ${o.by}</div><div>📍 ${o.area}</div><div>🛒 ${o.items.length} items</div></div>`).join('');
+    }
+
+    // Shop owner dashboard
+    function shopDashboard(){
+      const exists = users.shop;
+      if(!exists){
+        openModal('Shop Owner Registration', `
+          <div class=\"row\"><label>Shop Name</label><input id=\"s_name\" placeholder=\"e.g., Sri Agro Seeds\" required></div>
+          <div class=\"row\"><label>Owner Name</label><input id=\"s_owner\" placeholder=\"Your name\" required></div>
+          <div class=\"row\"><label>Area / District</label><select id=\"s_area\">${apDistricts.map(d=>`<option>${d}</option>`).join('')}</select></div>
+          <div class=\"actions\"><button class=\"btn ghost\" id=\"s_back\">Back</button><button class=\"btn\" id=\"s_continue\">Continue</button></div>
+        `);
+        document.getElementById('s_back').onclick = closeModal;
+        document.getElementById('s_continue').onclick = ()=>{
+          users.shop = { shop:val('s_name'), owner:val('s_owner'), area:val('s_area'), stock:{} };
+          localStorage.setItem('ag_users', JSON.stringify(users)); toast('Welcome to our family!'); closeModal(); shopHome();
+        };
+      } else { shopHome(true); }
+    }
+
+    function shopHome(existing=false){
+      const s = users.shop; const qOrders = orders;
+      openModal(existing? 'Welcome back — you are already in our family ❤️' : 'Shop Owner Dashboard', `
+        <div class=\"row\"><div class=\"pill\">🏪 ${s.shop}</div> <div class=\"pill\">👤 ${s.owner}</div> <div class=\"pill\">📍 ${s.area}</div></div>
+        <div class=\"row\"><b>Incoming Farmer Orders</b><div class=\"hscroll\">${qOrders.length? qOrders.map(o=>`<div class=\"order-card\"><div>🧾 #${o.id}</div><div>👤 ${o.by}</div><div>📍 ${o.area}</div><div>🛒 ${o.items.length} items</div><div class=\"actions\"><button class=\"btn\" data-fulfill=\"${o.id}\">Fulfill</button></div></div>`).join(''):'<i>No orders yet</i>'}</div></div>
+        <div class=\"row\"><b>Stock Management</b>
+          <div id=\"stockPanel\">${buildStockPanelHTML(s.stock)}</div>
+        </div>
+      `);
+      modalBody.querySelectorAll('[data-fulfill]').forEach(b=> b.onclick = ()=>{ const id = Number(b.dataset.fulfill); const i = orders.findIndex(x=>x.id===id); if(i>-1){ orders.splice(i,1); localStorage.setItem('ag_orders', JSON.stringify(orders)); toast('Order fulfilled'); shopHome(true); renderOrders(); } });
+      attachStockEvents();
+    }
+
+    function buildStockPanelHTML(stock){
+      return `<div class=\"grid\">${crops.map(c=>`<div class=\"feature card\"><h3>${c.emoji} ${c.name}</h3>
+        <div class=\"row\"><label>Restock Seeds (qty)</label><input type=\"number\" min=\"0\" value=\"${stock[c.key+'_seed']||0}\" data-stock=\"${c.key}_seed\"></div>
+        <div class=\"row\"><label>Restock Fertilizers (qty)</label><input type=\"number\" min=\"0\" value=\"${stock[c.key+'_fert']||0}\" data-stock=\"${c.key}_fert\"></div>
+        <div class=\"row\"><label>Restock Pesticides (qty)</label><input type=\"number\" min=\"0\" value=\"${stock[c.key+'_pest']||0}\" data-stock=\"${c.key}_pest\"></div>
+      </div>`).join('')}</div>
+      <div class=\"actions\"><button class=\"btn\" id=\"saveStock\">Save Stock</button></div>`;
+    }
+    function attachStockEvents(){ const panel = document.getElementById('stockPanel'); if(!panel) return; panel.querySelector('#saveStock').onclick = ()=>{ const inputs = panel.querySelectorAll('[data-stock]'); inputs.forEach(inp=> users.shop.stock[inp.dataset.stock] = Number(inp.value||0)); localStorage.setItem('ag_users', JSON.stringify(users)); toast('Stock updated'); } }
+
+    // Crop details modal from grid
+    cropGrid.addEventListener('click', (e)=>{
+      const btn = e.target.closest('[data-open-crop]'); if(!btn) return; const key = btn.getAttribute('data-open-crop'); const c = crops.find(x=>x.key===key);
+      openModal(`${c.emoji} ${c.name} — Details`, `
+        <p>${c.desc}</p>
+        <div class=\"grid\">
+          <div class=\"feature card\"><h3>Seeds</h3>${c.items.seeds.map(x=>`<div class=\"row\">${x.name} <span class=\"pill\">₹${x.price}</span> <button class=\"btn\" data-add='{"name":"${x.name}","price":${x.price},"type":"seed","qty":1}'>Buy</button></div>`).join('')}</div>
+          <div class=\"feature card\"><h3>Fertilizers</h3>${c.items.fert.map(x=>`<div class=\"row\">${x.name} <span class=\"pill\">₹${x.price}</span> <button class=\"btn\" data-add='{"name":"${x.name}","price":${x.price},"type":"fert","qty":1}'>Buy</button></div>`).join('')}</div>
+          <div class=\"feature card\"><h3>Pesticides</h3>${c.items.pest.map(x=>`<div class=\"row\">${x.name} <span class=\"pill\">₹${x.price}</span> <button class=\"btn\" data-add='{"name":"${x.name}","price":${x.price},"type":"pest","qty":1}'>Buy</button></div>`).join('')}</div>
+        </div>
+      `);
+      modalBody.querySelectorAll('[data-add]').forEach(b=> b.onclick = ()=>{ addToCart(JSON.parse(b.dataset.add)); });
+    });
+
+    // Top nav login/signup (demo)
+    document.getElementById('loginBtn').addEventListener('click', ()=> toast('Login is demo — use Farmer/Shop Dashboard'));
+    document.getElementById('signupBtn').addEventListener('click', ()=> toast('Signup is demo — use Farmer/Shop Dashboard'));
+
+    // Hero dashboard buttons + Weather
+    document.getElementById('farmerDash').addEventListener('click', farmerDashboard);
+    document.getElementById('shopDash').addEventListener('click', shopDashboard);
+    
+  </script>
+</body>
+</html>
